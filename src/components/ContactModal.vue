@@ -17,12 +17,15 @@ const props = defineProps({
 const emit = defineEmits(['close', 'saved', 'showSuccessToast'])
 
 const { createContact, updateContact, errors, getImageUrl } = useContacts()
+
 const form = ref({
   name: '',
   email: '',
   phone: '',
-  image: null
+  image: null,
+  is_favorite: false 
 })
+
 const imagePreview = ref(null)
 const imageInput = ref(null)
 const isLoading = ref(false)
@@ -34,17 +37,28 @@ watch(() => props.show, (newVal) => {
   errors.value = {}
   useAiPhoto.value = false
   isFetchingAiPhoto.value = false
-  
+
   if (newVal && props.contact) {
     isEditMode.value = true
     form.value.name = props.contact.name
     form.value.email = props.contact.email
     form.value.phone = props.contact.phone
     form.value.image = null
+    form.value.is_favorite = props.contact.is_favorite
     imagePreview.value = props.contact.image_path ? `${import.meta.env.VITE_API_BASE_URL}/storage/${props.contact.image_path}` : null
   } else {
     isEditMode.value = false
     resetForm()
+  }
+})
+
+watch(() => form.value.phone, (newPhone) => {
+  if (newPhone && newPhone.length > 0) {
+    if (validatePhone()) {
+      errors.value.phone = undefined
+    }
+  } else {
+    errors.value.phone = undefined
   }
 })
 
@@ -53,6 +67,7 @@ const resetForm = () => {
   form.value.email = ''
   form.value.phone = ''
   form.value.image = null
+  form.value.is_favorite = false
   imagePreview.value = null
   useAiPhoto.value = false
   isFetchingAiPhoto.value = false
@@ -120,9 +135,21 @@ watch(useAiPhoto, (newValue) => {
   }
 })
 
+const validatePhone = () => {
+  if (!form.value.phone) return false
+  const cleanPhone = form.value.phone.replace(/\D/g, '')
+  return cleanPhone.length >= 10
+}
+
 const saveContact = async () => {
   isLoading.value = true
-  const wasEditing = isEditMode.value 
+  const wasEditing = isEditMode.value
+
+  if (!validatePhone()) {
+    errors.value.phone = ['Telefone deve ter pelo menos 10 dígitos (DDD + número)']
+    isLoading.value = false
+    return
+  }
 
   try {
     if (wasEditing) {
@@ -130,7 +157,6 @@ const saveContact = async () => {
     } else {
       await createContact(form.value)
       
-  
       try {
         const tomorrow = new Date();
         tomorrow.setDate(tomorrow.getDate() + 1);
@@ -150,15 +176,12 @@ const saveContact = async () => {
     
     isLoading.value = false
     
-
     const message = wasEditing 
-        ? 'Contato atualizado com sucesso!'
-        : 'Novo contato adicionado com sucesso!';
+      ? 'Contato atualizado com sucesso!'
+      : 'Novo contato adicionado com sucesso!';
         
     emit('saved');
-    
     emit('showSuccessToast', message);
-    
     closeModal();
 
   } catch (error) {
@@ -244,6 +267,23 @@ const closeModal = () => {
           <p v-if="errors.phone" class="mt-1 text-xs text-red-500">{{ errors.phone[0] }}</p>
         </div>
 
+        <div class="relative flex items-start">
+          <div class="flex h-6 items-center">
+            <input
+              v-model="form.is_favorite"
+              id="is_favorite"
+              name="is_favorite"
+              type="checkbox"
+              class="h-4 w-4 rounded border-gray-600 bg-gray-700 text-indigo-600 focus:ring-indigo-600 focus:ring-offset-gray-800"
+              :disabled="isFetchingAiPhoto"
+            />
+          </div>
+          <div class="ml-3 text-sm leading-6">
+            <label for="is_favorite" class="font-medium" style="color: white; font-weight: 500;">Marcar como favorito</label>
+            <p class="text-gray-400">Contatos favoritos aparecem no topo da lista.</p>
+          </div>
+        </div>
+
         <div>
           <label for="image" class="block text-sm font-medium text-gray-300">Imagem</label>
           <div class="mt-2 flex items-center space-x-4">
@@ -278,7 +318,7 @@ const closeModal = () => {
             />
           </div>
           <div class="ml-3 text-sm leading-6">
-            <label for="ai-photo" class="font-medium text-gray-300">Gerar foto automática (IA)</label>
+            <label for="ai-photo" class_ ="font-medium text-white" style="color: white; font-weight: 500;">Gerar foto automática</label>
             <p class="text-gray-400">Usar um avatar aleatório (via DiceBear).</p>
           </div>
         </div>
