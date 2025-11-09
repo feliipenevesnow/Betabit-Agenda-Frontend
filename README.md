@@ -14,6 +14,11 @@ Este repositório contém o **Frontend** da "Agenda Telefônica", desenvolvido c
 
 A aplicação foi construída com o objetivo de atender a todos os requisitos obrigatórios, garantindo uma experiência de usuário (UX) coesa, um código limpo (seguindo boas práticas de programação) e uma integração robusta entre Front e Back-end.
 
+### 🔗 Repositório do Backend (Laravel)
+
+Para rodar a aplicação Full Stack completa, acesse o repositório do Back-end:  
+> **[Betabit-Agenda-Backend](https://github.com/feliipenevesnow/Betabit-Agenda-Backend)**
+
 ### 💻 Stack Tecnológica
 
 | Camada | Tecnologia | Destaque |
