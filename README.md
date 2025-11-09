@@ -19,8 +19,8 @@ A aplicação foi construída com o objetivo de atender a todos os requisitos ob
 | Camada | Tecnologia | Destaque |
 | :--- | :--- | :--- |
 | **Frontend** | **Vue.js 3** (com Composition API e Script Setup) | Foco na reatividade e componentização eficiente. |
-| **Backend** | **Laravel/PHP** (Mencione a versão do Laravel se souber) | Gerenciamento de API RESTful, lógica de negócio e autenticação. |
-| **Banco de Dados** | **SQL** (Especifique qual: MySQL, PostgreSQL, etc.) | Armazenamento de usuários e dados dos contatos. |
+| **Backend** | **Laravel/PHP** | Gerenciamento de API RESTful, lógica de negócio e autenticação. |
+| **Banco de Dados** | **SQL** | Armazenamento de usuários e dados dos contatos. |
 
 ---
 
@@ -43,6 +43,3 @@ Abaixo, um resumo de como os requisitos obrigatórios do case foram implementado
 
 ---
 
-## 🚀 Como Executar o Projeto (Frontend)
-
-Este projeto foi configurado com **Vite** e é a parte **Frontend** da aplicação.
